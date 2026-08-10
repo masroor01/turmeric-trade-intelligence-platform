@@ -1,9 +1,10 @@
 import streamlit as st
 
-st.title(":material/spa: SKUAST Agricultural Trade Intelligence Platform — Turmeric module")
+st.title(":material/spa: Turmeric Trade Performance & Forecasting Dashboard (TPFD)")
 st.markdown(
-    "Built from **Pradeep A's PhD thesis** *(SKUAST-Kashmir, IBPR, 2026)* on India's turmeric "
-    "export competitiveness, trade dynamics, price forecasting, and tariff exposure. "
+    "Built from **Pradeep A's PhD thesis** *(SKUAST-Kashmir, IBPR, 2026)*, "
+    "“Trade Performance and Price Forecasting for Turmeric in India,” "
+    "covering export competitiveness, trade dynamics, price forecasting, and tariff exposure. "
     "Every number in this tool traces back to a specific table in the thesis — "
     "nothing here is projected or estimated beyond what's documented in it."
 )

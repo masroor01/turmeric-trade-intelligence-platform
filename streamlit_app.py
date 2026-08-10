@@ -1,7 +1,7 @@
 import streamlit as st
 
 st.set_page_config(
-    page_title="SKUAST-ATIP | Turmeric",
+    page_title="TPFD | Turmeric Trade Performance & Forecasting Dashboard",
     page_icon=":material/spa:",
     layout="wide",
 )
