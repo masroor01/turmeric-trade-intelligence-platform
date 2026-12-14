@@ -1,10 +1,24 @@
 import streamlit as st
 
+from data import LIBERALIZATION
+
 st.set_page_config(
     page_title="TPFD | Turmeric Trade Performance & Forecasting Dashboard",
     page_icon=":material/spa:",
     layout="wide",
 )
+
+# Widget values are dropped when a page changes unless they are re-assigned on every run.
+# This keeps each module's selections, so the policy page can read them.
+DEFAULTS = {
+    "dest_market": "UAE",
+    "mandi": "Mumbai",
+    "esc_regime": "India-specific (reciprocal tariff on India only)",
+    "esc_tariff_pct": 10,
+    **{f"lib_{country}": 100 for country in LIBERALIZATION["country"]},
+}
+for key, default in DEFAULTS.items():
+    st.session_state[key] = st.session_state.get(key, default)
 
 page = st.navigation(
     [

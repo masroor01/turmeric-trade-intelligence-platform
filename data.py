@@ -183,18 +183,15 @@ US_ESCALATION_INDIA_SPECIFIC = pd.DataFrame(
     }
 )
 
+# The thesis reports the uniform-WTO regime at 10% and 25% only (Tables 23, 24).
 US_ESCALATION_UNIFORM_WTO = pd.DataFrame(
     {
-        "tariff_pct": [0, 10, 25, 50, 100],
-        "trade_creation": [0, -2401.66, -6004.16, None, -24016.60],
-        "trade_diversion": [0, -3.55, -7.82, None, 0.00],
-        "exports_after": [33778.09, 31372.87, 27766.11, None, 9761.46],
+        "tariff_pct": [0, 10, 25],
+        "trade_creation": [0, -2401.66, -6004.16],
+        "trade_diversion": [0, -3.55, -7.82],
+        "exports_after": [33778.09, 31372.87, 27766.11],
     }
 )
-# Note: the thesis reports the uniform-WTO regime at 10%, 25%, and 100% only
-# (Tables 23, 24, and the Sec 4.4.3.3 overview); the 50% uniform point is not
-# reported and is left as None -- the app interpolates across the gap and
-# labels it as interpolated, never fabricated as a reported figure.
 
 # Competing supplier gains under India-specific US tariff hikes (Tables 19-22)
 US_COMPETITOR_GAINS = pd.DataFrame(
@@ -267,9 +264,9 @@ TARIFF_LIBERALIZATION_NOTE = (
 )
 
 TARIFF_ESCALATION_NOTE = (
-    "A targeted (India-specific) US tariff hurts India roughly 2-3x more than an equivalent tariff "
-    "applied uniformly to all WTO suppliers at the same rate -- proof the disadvantage is "
-    "discriminatory targeting, not cost or quality. This is the basis for WTO dispute engagement, "
-    "and argues for actively diversifying away from US dependence toward Europe, East Africa, and "
-    "Southeast Asia."
+    "A targeted (India-specific) US tariff costs India about 1.7 times more than the same tariff "
+    "applied to all WTO suppliers (-12.12% vs. -7.12% at 10%; -30.24% vs. -17.79% at 25%), so the "
+    "extra loss comes from discriminatory targeting rather than cost or quality. This supports WTO "
+    "dispute engagement and diversification away from US dependence toward Europe, East Africa, "
+    "and Southeast Asia."
 )

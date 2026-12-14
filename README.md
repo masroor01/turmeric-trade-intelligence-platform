@@ -6,13 +6,13 @@ Live app: https://turmeric-tpfd.streamlit.app
 
 ## What it covers
 
-Every figure in the dashboard is sourced directly from the thesis's tables — nothing is projected or estimated beyond what the study documents. Five integrated engines:
+Figures come from the thesis's tables; values calculated between reported tariff scenarios are labelled as such. Five integrated engines:
 
 - **Export Competitiveness** — India's turmeric RCA/RSCA trend, 1992–2023, plus cross-country and export-unit-value benchmarking
 - **Market Retention** — Markov chain transition probability matrix across 13 export destinations
 - **AI Price Forecasting** — SARIMA, N-BEATS, GRU, and XGBoost forecast accuracy across 8 domestic markets
 - **Trade / Tariff Simulation** — interactive SMART partial-equilibrium model (partner-country liberalization, US tariff escalation)
-- **Policy Recommendation** — synthesizes live figures from the other four engines into a recommendation for a chosen market or mandi
+- **Policy Recommendation** — rule-based recommendations for the market, mandi and tariff scenario selected in the other modules
 
 ## Running locally
 

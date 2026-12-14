@@ -11,7 +11,7 @@ markets = sorted(FORECAST_ACCURACY["market"].unique(), key=lambda m: list(MARKET
 tab_market, tab_all = st.tabs(["Single market", "All markets side by side"])
 
 with tab_market:
-    market = st.selectbox("Market", markets, format_func=lambda m: f"{m} ({MARKET_STATE[m]})")
+    market = st.selectbox("Market", markets, format_func=lambda m: f"{m} ({MARKET_STATE[m]})", key="mandi")
     sub = FORECAST_ACCURACY[FORECAST_ACCURACY["market"] == market].sort_values("MAPE")
     best = sub.iloc[0]
 

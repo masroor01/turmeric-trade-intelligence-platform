@@ -32,7 +32,7 @@ with tab_lib:
         with col:
             fractions[row["country"]] = st.slider(
                 f"{row['country']} ({row['old_duty']}% → ?)",
-                0, 100, 100, step=5, format="%d%%", key=f"lib_{row['country']}",
+                0, 100, step=5, format="%d%%", key=f"lib_{row['country']}",
             ) / 100.0
 
     sim = LIBERALIZATION.copy()
@@ -113,12 +113,10 @@ with tab_lib:
 # ---------------------------------------------------------------------------
 with tab_esc:
     st.markdown(
-        "Simulated impact of a US tariff hike on India's turmeric exports. The thesis reports "
-        "**four anchor points** (10%, 25%, 50%, 100%) for each regime; values between anchors are "
-        "**linearly interpolated** from those exact reported points (trade creation is provably "
-        "linear in the tariff per the SMART formula; trade diversion is not, since capacity "
-        "constraints bind as India's exports approach zero — so interpolation, not a formula "
-        "extrapolation, is used for it)."
+        "Simulated impact of a US tariff hike on India's turmeric exports. The thesis reports the "
+        "India-specific tariff at **10%, 25%, 50% and 100%**, and the uniform WTO-wide tariff at "
+        "**10% and 25% only**. Values between reported points are **linearly interpolated** and "
+        "labelled as such; nothing is shown beyond the last reported point."
     )
 
     regime = st.radio(
@@ -129,21 +127,21 @@ with tab_esc:
     table = US_ESCALATION_INDIA_SPECIFIC if is_india_specific else US_ESCALATION_UNIFORM_WTO
 
     known = table.dropna(subset=["exports_after"])
-    tariff_pct = st.slider("US tariff increase on turmeric", 0, 100, 10, step=5, format="%d%%", key="esc_tariff_pct")
+    tariff_pct = st.slider("US tariff increase on turmeric", 0, 100, step=5, format="%d%%", key="esc_tariff_pct")
 
-    exports_after = float(np.interp(tariff_pct, known["tariff_pct"], known["exports_after"]))
-    change = exports_after - US_BASELINE_EXPORT
-    pct_change = change / US_BASELINE_EXPORT * 100
-
-    is_anchor = tariff_pct in known["tariff_pct"].values
-    is_gap = not is_anchor and not is_india_specific and 25 < tariff_pct < 100
-    note = " (thesis-reported value)" if is_anchor else (
-        " (interpolated across a wide reported gap — treat as illustrative)" if is_gap else " (interpolated)"
-    )
-
-    with st.container(horizontal=True):
-        st.metric("Baseline US exports", f"${US_BASELINE_EXPORT:,.0f}k", border=True)
-        st.metric("Simulated US exports" + note, f"${exports_after:,.0f}k", f"{pct_change:+.2f}%", border=True, delta_color="inverse")
+    in_range = tariff_pct <= known["tariff_pct"].max()
+    is_anchor = bool(tariff_pct in known["tariff_pct"].values)
+    if in_range:
+        exports_after = float(np.interp(tariff_pct, known["tariff_pct"], known["exports_after"]))
+        change = exports_after - US_BASELINE_EXPORT
+        pct_change = change / US_BASELINE_EXPORT * 100
+        note = " (thesis-reported value)" if is_anchor else " (interpolated)"
+        with st.container(horizontal=True):
+            st.metric("Baseline US exports", f"${US_BASELINE_EXPORT:,.0f}k", border=True)
+            st.metric("Simulated US exports" + note, f"${exports_after:,.0f}k", f"{pct_change:+.2f}%", border=True, delta_color="inverse")
+    else:
+        exports_after = change = pct_change = None
+        st.warning("The thesis reports the uniform WTO-wide tariff only up to 25%. Choose 25% or lower.")
 
     if is_india_specific:
         st.markdown("**Who gains from diverted trade at this tariff level?**")
@@ -168,7 +166,7 @@ with tab_esc:
         )
 
     st.divider()
-    st.markdown("**All four reported anchor points, both regimes:**")
+    st.markdown("**Reported points, both regimes:**")
     comp_df = pd.DataFrame({
         "Tariff": ["10%", "25%", "50%", "100%"],
         "India-specific: export change": [
@@ -177,15 +175,15 @@ with tab_esc:
         ],
         "Uniform WTO: export change": [
             (f"{US_ESCALATION_UNIFORM_WTO.loc[US_ESCALATION_UNIFORM_WTO.tariff_pct == t, 'exports_after'].iat[0] - US_BASELINE_EXPORT:+,.0f}k"
-             if not US_ESCALATION_UNIFORM_WTO.loc[US_ESCALATION_UNIFORM_WTO.tariff_pct == t, 'exports_after'].isna().iat[0]
+             if t in US_ESCALATION_UNIFORM_WTO.tariff_pct.values
              else "not reported in thesis")
             for t in [10, 25, 50, 100]
         ],
     })
     st.dataframe(comp_df, hide_index=True, width="stretch")
     st.markdown(
-        "**The key finding:** at every tariff level, the India-specific hit is far larger than the "
-        "uniform one (e.g. -12.12% vs. -7.12% at 10%) — proof that India's disadvantage in the US "
+        "**The key finding:** at 10% and 25%, the India-specific hit is about 1.7 times the "
+        "uniform one (-12.12% vs. -7.12% at 10%), so India's extra disadvantage in the US "
         "market is about **discriminatory targeting**, not cost or quality competitiveness."
     )
 

@@ -5,13 +5,13 @@ st.markdown(
     "Built from **Pradeep A's PhD thesis** *(SKUAST-Kashmir, IBPR, 2026)*, "
     "“Trade Performance and Price Forecasting for Turmeric in India,” "
     "covering export competitiveness, trade dynamics, price forecasting, and tariff exposure. "
-    "Every number in this tool traces back to a specific table in the thesis — "
-    "nothing here is projected or estimated beyond what's documented in it."
+    "Figures come from tables in the thesis; values calculated between "
+    "reported tariff scenarios are labelled as such."
 )
 st.caption(
     "Structured as five integrated engines — Export Competitiveness, Market Retention, AI Price "
     "Forecasting, Trade/Tariff Simulation, and Policy Recommendation — rather than five unrelated "
-    "pages. The Policy engine reads live figures from the other four instead of repeating static text."
+    "pages. The Policy engine uses your selections from the market, forecasting and tariff pages."
 )
 
 with st.container(horizontal=True):
@@ -41,8 +41,8 @@ with col1:
     with st.container(border=True):
         st.subheader(":material/lightbulb: Policy Recommendation Engine")
         st.markdown(
-            "Synthesizes the other four engines' live figures into a recommendation for a chosen "
-            "market or mandi — a genuine integration point, not a static summary page."
+            "Gives rule-based recommendations for your selections in the other modules: chosen "
+            "market, mandi and tariff scenario."
         )
 with col2:
     with st.container(border=True):
@@ -61,8 +61,8 @@ with col2:
 
 st.divider()
 st.markdown(
-    "**How to use this tool:** each page is self-contained — jump to whichever question you're "
-    "asking. Numbers styled with an *(interpolated)* note are calculated between two "
+    "**How to use this tool:** jump to whichever question you’re "
+    "asking. Your selections carry over to the Policy recommendations page. Numbers styled with an *(interpolated)* note are calculated between two "
     "thesis-reported scenarios using the same formula logic the thesis itself uses (documented "
     "on that page); everything else is a value printed directly in the thesis."
 )

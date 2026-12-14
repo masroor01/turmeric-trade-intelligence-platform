@@ -32,7 +32,7 @@ with tab_heatmap:
     st.altair_chart(heatmap + text, width="stretch")
 
 with tab_explore:
-    market = st.selectbox("Pick an export destination", TPM_COUNTRIES, index=TPM_COUNTRIES.index("UAE"))
+    market = st.selectbox("Pick an export destination", TPM_COUNTRIES, key="dest_market")
     row = TPM_MATRIX.loc[market]
     retention = row[market]
 

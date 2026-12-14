@@ -21,13 +21,13 @@ from data import (
 
 st.title(":material/lightbulb: Policy recommendation engine")
 st.caption(
-    "Synthesizes outputs from the other four engines into a recommendation, instead of leaving each "
-    "reading siloed on its own page. Grounded in thesis Sec. 5 (Policy implications)."
+    "Rule-based recommendations for the selections made in the other modules. Grounded in thesis "
+    "Sec. 5 (Policy implications)."
 )
 st.markdown(
-    "Pick a destination market and a domestic mandi below; the recommendation updates using the "
-    "actual retention/forecast figures from the Market retention and AI Forecasting engines, plus "
-    "whatever tariff scenario you last ran on the Trade Simulation engine."
+    "The destination market, domestic mandi and tariff settings below are the ones you last chose "
+    "on the Market stability, Price forecast and Tariff simulator pages. You can also change the "
+    "market and mandi here."
 )
 
 # ---------------------------------------------------------------------------
@@ -35,7 +35,7 @@ st.markdown(
 # ---------------------------------------------------------------------------
 with st.container(border=True):
     st.subheader(":material/public: Trade policy — destination market")
-    market = st.selectbox("Destination market", TPM_COUNTRIES, index=TPM_COUNTRIES.index("UAE"))
+    market = st.selectbox("Destination market", TPM_COUNTRIES, key="dest_market")
     retention = TPM_MATRIX.loc[market, market]
     tier = MARKET_TIER[market]
 
@@ -51,7 +51,7 @@ with st.container(border=True):
 with st.container(border=True):
     st.subheader(":material/query_stats: Price intelligence — domestic mandi")
     markets = sorted(FORECAST_ACCURACY["market"].unique(), key=lambda m: list(MARKET_STATE).index(m))
-    mandi = st.selectbox("Domestic market", markets, format_func=lambda m: f"{m} ({MARKET_STATE[m]})")
+    mandi = st.selectbox("Domestic market", markets, format_func=lambda m: f"{m} ({MARKET_STATE[m]})", key="mandi")
     sub = FORECAST_ACCURACY[FORECAST_ACCURACY["market"] == mandi].sort_values("MAPE")
     best = sub.iloc[0]
 
@@ -88,45 +88,30 @@ with st.container(border=True):
 with st.container(border=True):
     st.subheader(":material/balance: Tariff strategy")
 
-    lib_keys = [f"lib_{c}" for c in LIBERALIZATION["country"]]
-    has_lib_state = any(k in st.session_state for k in lib_keys)
-
-    if has_lib_state:
-        sim = LIBERALIZATION.copy()
-        sim["frac"] = [st.session_state.get(f"lib_{c}", 100) / 100.0 for c in sim["country"]]
-        change = (sim["trade_creation"] * sim["frac"] + sim["trade_diversion"] * sim["frac"]).sum()
-        base = sim["base_export"].sum()
-        st.metric(
-            "Your current liberalization scenario",
-            f"{change / base * 100:+.2f}%",
-            f"{change:+,.0f}k vs. baseline",
-            border=True,
-        )
+    sim = LIBERALIZATION.copy()
+    sim["frac"] = [st.session_state[f"lib_{c}"] / 100.0 for c in sim["country"]]
+    change = ((sim["trade_creation"] + sim["trade_diversion"]) * sim["frac"]).sum()
+    st.metric(
+        "Your current liberalization scenario",
+        f"{change / sim['base_export'].sum() * 100:+.2f}%",
+        f"{change:+,.0f}k vs. baseline",
+        border=True,
+    )
     st.markdown(f"**Liberalization:** {TARIFF_LIBERALIZATION_NOTE}")
 
     st.divider()
 
-    if "esc_tariff_pct" in st.session_state:
-        regime = st.session_state.get("esc_regime", "")
-        is_india_specific = str(regime).startswith("India")
-        tariff_pct = st.session_state["esc_tariff_pct"]
-        table = US_ESCALATION_INDIA_SPECIFIC if is_india_specific else US_ESCALATION_UNIFORM_WTO
-        known = table.dropna(subset=["exports_after"])
-        exports_after = float(np.interp(tariff_pct, known["tariff_pct"], known["exports_after"]))
+    is_india_specific = st.session_state["esc_regime"].startswith("India")
+    tariff_pct = st.session_state["esc_tariff_pct"]
+    table = US_ESCALATION_INDIA_SPECIFIC if is_india_specific else US_ESCALATION_UNIFORM_WTO
+    regime_name = "India-specific" if is_india_specific else "Uniform WTO"
+    if tariff_pct <= table["tariff_pct"].max():
+        exports_after = float(np.interp(tariff_pct, table["tariff_pct"], table["exports_after"]))
         pct_change = (exports_after - US_BASELINE_EXPORT) / US_BASELINE_EXPORT * 100
-        st.metric(
-            f"Your current escalation scenario ({'India-specific' if is_india_specific else 'Uniform WTO'}, {tariff_pct}%)",
-            f"{pct_change:+.2f}%",
-            border=True,
-            delta_color="inverse",
-        )
+        st.metric(f"Your current escalation scenario ({regime_name}, {tariff_pct}%)", f"{pct_change:+.2f}%", border=True)
+    else:
+        st.caption(f"{regime_name} tariff of {tariff_pct}%: not reported in the thesis (uniform tariffs go up to 25%).")
     st.markdown(f"**Escalation risk:** {TARIFF_ESCALATION_NOTE}")
-
-    if not has_lib_state and "esc_tariff_pct" not in st.session_state:
-        st.caption(
-            "Tip: visit the Tariff scenario simulator page first and run a scenario — this panel will "
-            "then reflect your specific inputs instead of only the thesis's reported baseline figures."
-        )
 
 st.divider()
 st.caption(

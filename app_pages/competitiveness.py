@@ -18,13 +18,14 @@ with tab_trend:
     metric_choice = st.segmented_control("Metric", ["RCA", "RSCA"], default="RCA", key="rca_metric")
     metric_col = "rca" if metric_choice == "RCA" else "rsca"
 
-    bands = alt.Chart(RCA_PERIODS).mark_rect(opacity=0.08).encode(
-        x=alt.X("start:Q", title=None),
+    year_scale = alt.Scale(domain=[1991.5, 2023.5], nice=False, zero=False)
+    bands = alt.Chart(RCA_PERIODS.assign(start=RCA_PERIODS["start"] - 0.5, end=RCA_PERIODS["end"] + 0.5)).mark_rect(opacity=0.08).encode(
+        x=alt.X("start:Q", title="Year", scale=year_scale),
         x2="end:Q",
         color=alt.Color("period:N", legend=alt.Legend(title="Period")),
     )
     line = alt.Chart(RCA_INDIA).mark_line(point=True, color="#c9820a").encode(
-        x=alt.X("year:O", title="Year"),
+        x=alt.X("year:Q", title="Year", scale=year_scale, axis=alt.Axis(format="d")),
         y=alt.Y(f"{metric_col}:Q", title=metric_choice),
         tooltip=["year", alt.Tooltip(f"{metric_col}:Q", title=metric_choice, format=".2f")],
     )
