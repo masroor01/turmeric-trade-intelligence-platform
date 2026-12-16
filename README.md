@@ -2,7 +2,7 @@
 
 A decision-support dashboard built from **Pradeep A's PhD thesis**, *"Trade Performance and Price Forecasting for Turmeric in India"* (Institute of Business and Policy Research, SKUAST-Kashmir, 2026).
 
-Live app: https://turmeric-tpfd.streamlit.app
+Live app: https://turmeric-trade-performance-and-forecasting-dashboard.streamlit.app
 
 ## What it covers
 
